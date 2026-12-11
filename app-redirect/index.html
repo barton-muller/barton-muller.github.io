@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Back to the app</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; display: grid; place-items: center; min-height: 100vh; background: #fffcf0; color: #100f0f; text-align: center; padding: 1rem; }
+  @media (prefers-color-scheme: dark) { body { background: #100f0f; color: #cecdc3; } }
+  a.btn { display: inline-block; margin-top: 1rem; padding: .7rem 1.2rem; border-radius: 10px; background: #66800b; color: #fff; text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Signed in</h1>
+  <p id="msg">Opening the app…</p>
+  <a class="btn" id="open" href="de.tadris.fitness://oauth">Open FitoTrack</a>
+</main>
+<script>
+// Hosts that only accept https redirects send the person here; this page hands the result on to the app. It only ever
+// forwards to the fixed address below, and only the sign-in answer (code, state, error), never anything else.
+const APP = 'de.tadris.fitness://oauth';
+const q = new URLSearchParams(location.search);
+const out = new URLSearchParams();
+for (const k of ['code', 'state', 'error', 'error_description']) if (q.has(k)) out.set(k, q.get(k).slice(0, 2000));
+const target = out.toString() ? `${APP}?${out}` : APP;
+document.getElementById('open').href = target;
+if (out.has('code') || out.has('error')) location.replace(target);
+else document.getElementById('msg').textContent = 'Nothing to hand over. Start the sign-in from the app.';
+</script>
+</body>
+</html>
