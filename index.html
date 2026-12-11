@@ -102,6 +102,22 @@
   (function () {
     var q = location.search;
     if (!q || !/[?&](installation_id|code|error)=/.test(q)) return;
+    // A native app starts its sign-in with state "fito.<random>". Hand only the answer to that app's fixed address.
+    var p = new URLSearchParams(q), st = p.get('state') || '';
+    var APPS = { 'fito.': 'de.tadris.fitness://oauth' };
+    for (var pre in APPS) {
+      if (st.indexOf(pre) === 0) {
+        var o = new URLSearchParams();
+        ['code', 'state', 'error', 'error_description'].forEach(function (k) { if (p.has(k)) o.set(k, p.get(k).slice(0, 2000)); });
+        document.getElementById('msg').innerHTML = '';
+        var a = document.createElement('a');
+        a.href = APPS[pre] + '?' + o.toString();
+        a.textContent = 'Open the app';
+        document.getElementById('msg').appendChild(a);
+        location.replace(a.href);
+        return;
+      }
+    }
     var back = null;
     try { back = localStorage.getItem('gh-auth-return'); } catch (e) {}
     try {
